@@ -2,31 +2,39 @@
 
 namespace App\Exports;
 
-use App\Models\User;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
-class EmployeesExport implements FromCollection
+class EmployeesExport implements FromCollection, WithHeadings
 {
-    /**
-     * @return \Illuminate\Support\Collection
-     */
-
     protected $employees;
+
+    public function __construct($employees)
+    {
+        $this->employees = $employees;
+    }
+
     public function collection()
     {
-        return $this->employees->map(function ($emp) {
+        return $this->employees->map(function ($employee) {
             return [
-                'Name' => $emp->name,
-                'Email' => $emp->email,
-                'Phone' => $emp->phone,
-                'Active' => $emp->is_active ? 'Yes' : 'No',
-                'Created At' => $emp->created_at->toDateString()
+                $employee->name,
+                $employee->email,
+                $employee->phone,
+                $employee->is_active ? 'Yes' : 'No',
+                $employee->created_at->toDateString(),
             ];
         });
     }
+
     public function headings(): array
     {
-        return ['Name', 'Email', 'Phone', 'Active', 'Created At'];
+        return [
+            'Name',
+            'Email',
+            'Phone',
+            'Active',
+            'Created At',
+        ];
     }
 }
